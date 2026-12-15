@@ -1,0 +1,40 @@
+[
+  {
+    "id": "p1",
+    "nivel": "Primaria",
+    "especialidad": "Primaria",
+    "tema": "Matemática - Fracciones",
+    "enunciado": "En una clase de cuarto grado, Lucía afirma que un cuarto es mayor que un tercio porque 4 es mayor que 3.\n\n¿Qué actividad ayudaría a Lucía a revisar su razonamiento?",
+    "imagenUrl": null,
+    "alternativas": {
+      "a": "Pedirle que ordene los números 3 y 4 de menor a mayor.",
+      "b": "Darle dos tiras de papel iguales, dividir una en tercios y otra en cuartos, y pedirle que compare una parte de cada tira.",
+      "c": "Mostrarle un cuarto de una pizza grande y un tercio de una pizza pequeña para que compare los trozos."
+    },
+    "respuestaCorrecta": "b",
+    "explicacionCorrecta": "Las dos tiras representan el mismo entero. Al comparar las partes, Lucía puede comprobar que, si divide ese entero en más partes iguales, cada parte es más pequeña. Por eso, un cuarto es menor que un tercio.",
+    "explicacionDistractores": {
+      "a": "Ordenar los números naturales refuerza la comparación que originó el error. Lucía necesita relacionar el denominador con el tamaño de cada parte.",
+      "c": "Las pizzas tienen tamaños diferentes. El tamaño de los trozos dependería también del tamaño de cada pizza y Lucía podría llegar a una conclusión equivocada."
+    }
+  },
+  {
+    "id": "p2",
+    "nivel": "Primaria",
+    "especialidad": "Primaria",
+    "tema": "Comunicación - Comprensión lectora",
+    "enunciado": "El docente lee este fragmento a sus estudiantes de tercer grado.\n\n«Al llegar a la puerta del aula, Tomás cerró su paraguas, se sacudió las gotas de la casaca y dejó sus botas mojadas sobre una bolsa».\n\n¿Qué pregunta permite evaluar si los estudiantes infieren información del texto?",
+    "imagenUrl": null,
+    "alternativas": {
+      "a": "¿Dónde dejó Tomás sus botas?",
+      "b": "¿Qué hizo Tomás antes de sacudirse la casaca?",
+      "c": "¿Cómo crees que estaba el tiempo cuando Tomás llegó al aula? ¿Qué pistas del texto te ayudan a saberlo?"
+    },
+    "respuestaCorrecta": "c",
+    "explicacionCorrecta": "El texto no dice que llovía. Para deducirlo, los estudiantes deben relacionar el paraguas, las gotas de la casaca y las botas mojadas. Al mencionar esas pistas, justifican su inferencia.",
+    "explicacionDistractores": {
+      "a": "El fragmento dice que dejó las botas sobre una bolsa. Basta con localizar un dato explícito para responder.",
+      "b": "El orden de las acciones aparece en el fragmento. Identificar que primero cerró el paraguas solo exige recuperar esa secuencia."
+    }
+  }
+]
