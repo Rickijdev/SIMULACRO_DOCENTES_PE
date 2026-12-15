@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import {
-  Award, Target, CircleCheck, CircleX, Circle, Flag, ClockAlert, BookOpenCheck, Home,
+  Award, Target, CircleCheck, CircleX, Circle, Flag, ClockAlert, BookOpenCheck, Home, Printer,
 } from 'lucide-react'
-import { MAX_QUESTIONS, MODES, number, quantity, pluralQuestions } from '../lib/bank'
+import { MAX_QUESTIONS, sourceLabel, number, quantity, pluralQuestions } from '../lib/bank'
 import { score } from '../lib/session'
 import { Question, QuestionNav } from './Question'
 
@@ -48,7 +48,10 @@ function Review({ session, bank, result, back }) {
     ['all', 'Todas', total], ['wrong', 'Solo incorrectas', wrong], ['right', 'Solo correctas', right],
   ]
   if (skipped) filters.push(['skipped', 'Sin responder', skipped])
-  const indexes = statuses.flatMap((s, i) => filter === 'all' || filter === s ? [i] : [])
+  const marked = session.flags.filter(Boolean).length
+  if (marked) filters.push(['marked', 'Marcadas', marked])
+  const indexes = statuses.flatMap((s, i) =>
+    filter === 'all' || filter === s || (filter === 'marked' && session.flags[i]) ? [i] : [])
   const index = indexes[position]
   const go = next => {
     setPosition(next)
@@ -80,7 +83,7 @@ function Review({ session, bank, result, back }) {
       {index !== undefined && (
         <>
           <p className="topic">{bank.byId.get(session.ids[index]).tema}</p>
-          <Question review question={bank.byId.get(session.ids[index])} answer={session.answers[index]} />
+          <Question review key={session.ids[index]} question={bank.byId.get(session.ids[index])} answer={session.answers[index]} />
           <QuestionNav review index={position} count={indexes.length} go={go} finish={back} />
         </>
       )}
@@ -99,15 +102,34 @@ export default function Results({ session, bank, dispatch }) {
     <div className="wrap results">
       <div className="result-top">
         <div>
-          <h1 ref={summary} tabIndex={-1} data-focus>Resultados de tu {session.mode === 'practice' ? 'práctica' : 'simulacro'}</h1>
-          <p>{MODES[session.mode]} · {session.topic || session.label}</p>
+          <h1 ref={summary} tabIndex={-1} data-focus>Resultados de tu {({ practice: 'práctica', exam: 'simulacro', retry: 'repaso' })[session.mode]}</h1>
+          <p>{sourceLabel(session)}</p>
         </div>
         <button type="button" className="btn secondary compact" onClick={() => dispatch({ type: 'home' })}>
-          <Home />Volver al inicio
+          <Home />Volver a {session.label}
         </button>
       </div>
       {session.timedOut && <p className="notice" role="alert"><ClockAlert />Se acabó el tiempo. Guardamos las respuestas que marcaste.</p>}
       <Summary {...{ result, session }} />
+      <button type="button" className="btn secondary print-action" onClick={() => window.print()}>
+        <Printer />Imprimir o guardar en PDF
+      </button>
+      <section className="print-only">
+        <h2>Respuestas y explicaciones</h2>
+        {session.ids.map((id, i) => {
+          const q = bank.byId.get(id)
+          const answer = session.answers[i]
+          const right = q.respuestaCorrecta
+          return (
+            <div key={id}>
+              <h3>{i + 1}. {q.tema} · {answer ? 'Marcaste ' + answer.toUpperCase() : 'Sin responder'}</h3>
+              <p><strong>Correcta {right.toUpperCase()}.</strong> {q.alternativas[right]}</p>
+              <p>{q.explicacionCorrecta}</p>
+              {answer && right !== answer && <p><strong>Sobre tu respuesta.</strong> {q.explicacionDistractores[answer]}</p>}
+            </div>
+          )
+        })}
+      </section>
       <Review {...{ session, bank, result, back }} />
     </div>
   )

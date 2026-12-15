@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createBank, selectQuestions, sample, SCALES } from '../src/lib/bank.js'
+import { createBank, loadLevel, selectQuestions, sample, SCALES } from '../src/lib/bank.js'
 import { addToHistory, asClock, canRestore, score, startSession, updateSession } from '../src/lib/session.js'
-import { reducer, initialState, keys, save } from '../src/lib/state.js'
+import { reducer, initialState, keysFor, save, initialSize, MIN_SIZE, MAX_SIZE } from '../src/lib/state.js'
 
-const questions = JSON.parse(readFileSync(new URL('../src/data/questions.json', import.meta.url)))
+const questions = loadLevel(JSON.parse(readFileSync(new URL('../src/data/primaria.json', import.meta.url)))).questions.slice(0, 2)
 const bank = createBank(questions)
 const now = 1740000000000
 const config = { mode: 'exam', topic: '', minutes: 3, level: 2, count: 0 }
@@ -143,7 +143,7 @@ test('la sesión solo se restaura frente a la misma versión de sus preguntas', 
 })
 
 test('con almacenamiento no disponible se puede iniciar y terminar sin cuenta', () => {
-  assert.equal(save('localStorage', keys.settings, {}), false)
+  assert.equal(save('localStorage', keysFor('Primaria').settings, {}), false)
   const state = initialState(bank)
   const active = reducer(state, {
     type: 'start', bank, selection: selectQuestions(bank.profiles[0], state.config), now, id: 'x',
@@ -152,8 +152,15 @@ test('con almacenamiento no disponible se puede iniciar y terminar sin cuenta', 
 })
 
 test('la personalización de letra respeta el mínimo y el máximo', () => {
-  const state = initialState(bank)
-  assert.equal(state.font, 19)
-  assert.equal(reducer(state, { type: 'size', value: 16 }).font, 18)
-  assert.equal(reducer(state, { type: 'size', value: 40 }).font, 32)
+  assert.equal(initialSize(), 19)
+  assert.equal(MIN_SIZE, 18)
+  assert.equal(MAX_SIZE, 32)
+  try {
+    globalThis.window = { localStorage: { getItem: () => '25' } }
+    assert.equal(initialSize(), 25)
+    window.localStorage.getItem = () => '12'
+    assert.equal(initialSize(), 19)
+    window.localStorage.getItem = () => '36'
+    assert.equal(initialSize(), 19)
+  } finally { delete globalThis.window }
 })

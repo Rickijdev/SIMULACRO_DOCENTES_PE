@@ -34,8 +34,8 @@
   font-size: 1.06rem; font-weight: 740; border: 1.4px solid var(--stroke); border-radius: 50%;
   color: #203839; background: white;
 }
-button.choice:hover:not([aria-disabled=true]), .choice.picked { background: #edf9f6; border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
-.choice.picked .letter { background: var(--color-pine); color: white; border-color: var(--color-pine); }
+button.choice:hover:not([aria-disabled=true]), .choice.picked { background: #fff1f3; border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.choice.picked .letter { background: #90102d; color: white; border-color: var(--color-pine); }
 .good { --tone: #104f31; --tone-bg: #eaf8ee; --tone-stroke: #288454; }
 .bad { --tone: #80220d; --tone-bg: #fff2e9; --tone-stroke: #b14b28; }
 .choice.good,.choice.bad { background: var(--tone-bg); border: 2px solid var(--tone-stroke); }
@@ -95,3 +95,31 @@ dialog::backdrop { background: rgb(12 35 39 / .56); }
 .instructions caption { text-align: left; padding-bottom: .4rem; font-weight: 680; }
 .instructions th,.instructions td { text-align: center; padding: .36rem .24rem; border: 1px solid #8596a6; }
 .instructions thead { background: #e9f5f0; }
+
+.case { margin-block: .75rem 1rem; padding: .45rem 1rem .56rem; border-left: .22rem solid #af7035; border-radius: .34rem; background: #fff8e8; }
+.case summary { min-height: 48px; line-height: 1.45; padding-block: .5rem; cursor: pointer; font-weight: 720; color: #502f12; }
+.case p { white-space: pre-line; margin-block: .4rem .7rem; line-height: 1.72; font-size: 1.055rem; }
+.figure { display: grid; justify-items: center; margin-block: 1rem .72rem; }
+.figure .question-image { margin-bottom: .35rem; }
+.enlarged { width: min(63rem, 100% - 1.4rem); }
+.zoom-scroll { max-height: 56dvh; overflow: auto; }
+.zoom-scroll img { width: 100%; min-width: 43rem; max-width: none; }
+.question-map .map-key { margin-top: 1.08rem; }
+.question-map .number-grid { margin-bottom: 0; }
+.jump-map.link-button { display: none; }
+@container page (width < 51rem) {
+  .jump-map.link-button { display: inline-flex; }
+}
+.print-action { justify-self: start; }
+.print-only { display: none; }
+@media print {
+  :root { font-size: 12pt !important; background: white !important; }
+  #root { container-type: normal !important; }
+  body .site-header,body .skip,body .print-action,body .review,.result-top button { display: none; }
+  .results { display: block; width: 100%; }
+  .score-card { break-inside: avoid; margin-block: 1rem; }
+  .print-only { display: block; }
+  .print-only div { margin-block: .85rem; padding-top: .5rem; border-top: 1px solid #666; break-inside: avoid; }
+  .print-only p { margin-block: .25rem; }
+}
+.edition-note { font-style: normal; font-weight: 600; color: #463448; margin-bottom: 1rem; }

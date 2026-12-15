@@ -1,8 +1,9 @@
 import { useId, useLayoutEffect, useRef } from 'react'
 import { ChevronDown, CircleHelp, X } from 'lucide-react'
+import { asset } from '../lib/assets'
 import { DEFAULT_SIZE, MAX_SIZE, MIN_SIZE } from '../lib/state'
 
-export function Header({ font, dispatch, help }) {
+export function Header({ font, setFont, help, active, session }) {
   const top = useRef(null)
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -12,18 +13,28 @@ export function Header({ font, dispatch, help }) {
     observer.observe(top.current)
     return () => observer.disconnect()
   }, [])
-  const adjust = value => dispatch({ type: 'size', value })
+  const adjust = value => setFont(Math.min(MAX_SIZE, Math.max(MIN_SIZE, value)))
+  const Brand = session ? 'div' : 'a' 
   return (
     <>
-      <a className="skip" href="#contenido">Saltar al contenido</a>
+      <a className="skip" href="#contenido" onClick={event => {
+        event.preventDefault()
+        document.getElementById('contenido')?.focus()
+      }}>Saltar al contenido</a>
       <header className="site-header" ref={top}>
         <div className="wrap header-row">
-          <div className="brand">
-            <img src="./aula.svg" alt="" width="60" height="54" />
+          <Brand className="brand" href={session ? undefined : "#/"}>
+            <img src={asset("./aula.svg")} alt="" width="60" height="54" />
             <span>Aula<span className="brand-color"> Ascenso</span></span>
-          </div>
+          </Brand>
+          {!session && <nav className="top-nav" aria-label="Secciones">
+            {['Inicio', 'Primaria', 'Inicial'].map(label => (
+              <a key={label} href={label === 'Inicio' ? '#/' : '#/' + label.toLowerCase()}
+                aria-current={label === active ? 'page' : undefined}>{label}</a>
+            ))}
+          </nav>}
           <div className="size-tools" role="group" aria-label="Tamaño de letra">
-            <span className="size-title" aria-hidden="true">Tamaño de letra</span>
+            
             <div className="size-buttons">
               <button type="button" aria-label="A- Disminuir letra" disabled={font <= MIN_SIZE}
                 data-selected={font < DEFAULT_SIZE} onClick={() => adjust(font === MAX_SIZE ? MAX_SIZE - 1 : font - 2)}>A-</button>
@@ -65,7 +76,7 @@ export function SelectField({ label, value, onChange, icon: Icon, note, options,
   )
 }
 
-export function Dialog({ title, children, close, actions }) {
+export function Dialog({ title, children, close, actions, className }) {
   const ref = useRef(null)
   const titleId = useId()
   useLayoutEffect(() => {
@@ -75,7 +86,7 @@ export function Dialog({ title, children, close, actions }) {
     return () => dialog.close()
   }, [])
   return (
-    <dialog ref={ref} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); close() }}>
+    <dialog className={className} ref={ref} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); close() }}>
       <div className="dialog-body">
         <h2 tabIndex={-1} id={titleId}>{title}</h2>
         {children}

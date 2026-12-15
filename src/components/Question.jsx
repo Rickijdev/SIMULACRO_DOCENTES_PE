@@ -1,16 +1,31 @@
 import { useState } from 'react'
-import { CircleCheck, CircleX, Info, ImageOff, ArrowLeft, ArrowRight, Check, ListChecks } from 'lucide-react'
+import { CircleCheck, CircleX, Info, ImageOff, ZoomIn, X, ArrowLeft, ArrowRight, Check, ListChecks } from 'lucide-react'
+import { Dialog } from './Controls'
+import { asset } from '../lib/assets'
 import { LETTERS } from '../lib/bank'
 
 function QuestionImage({ question }) {
   const [failed, setFailed] = useState(false)
+  const [zoom, setZoom] = useState(false)
   if (!question.imagenUrl) return null
   const alt = question.imagenAlt?.trim() || 'Imagen de apoyo para ' + question.tema
   return failed ? (
     <p className="notice" role="status"><ImageOff />No se pudo cargar la imagen. {alt}</p>
   ) : (
-    <img className="question-image" alt={alt} src={question.imagenUrl}
-      onError={() => setFailed(true)} referrerPolicy="no-referrer" />
+    <figure className="figure">
+      <img className="question-image" alt={alt} src={asset(question.imagenUrl)}
+        onError={() => setFailed(true)} referrerPolicy="no-referrer" />
+      <button type="button" className="link-button" aria-haspopup="dialog" onClick={() => setZoom(true)}>
+        <ZoomIn />Ampliar imagen
+      </button>
+      {zoom && <Dialog className="enlarged" title="Imagen de la pregunta" close={() => setZoom(false)}
+        actions={<button type="button" className="btn primary" onClick={() => setZoom(false)}><X />Cerrar imagen</button>}>
+        <div className="zoom-scroll" role="region" aria-label="Imagen ampliada" tabIndex={0}>
+          <img src={asset(question.imagenUrl)} alt={alt} referrerPolicy="no-referrer" />
+        </div>
+        <p>{alt}</p>
+      </Dialog>}
+    </figure>
   )
 }
 
@@ -40,8 +55,16 @@ export function Question({ question, answer, choose, review = false, practice = 
   const Choice = review ? 'div' : 'button'
   return (
     <div className="question-content">
+      {question.contexto && (
+        <details className="case" open>
+          <summary>Texto de referencia</summary>
+          <p>{question.contexto}</p>
+          <QuestionImage question={question} />
+        </details>
+      )}
+      {question.notaEdicion && <p className="edition-note">{question.notaEdicion}</p>}
       <p className="prompt" id="case-text">{question.enunciado}</p>
-      <QuestionImage key={question.id} question={question} />
+      {!question.contexto && <QuestionImage question={question} />}
       <div role="group" className="choices" aria-label={review ? 'Alternativas' : 'Elige una alternativa'} aria-describedby="case-text">
         {LETTERS.map(letter => {
           const picked = answer === letter

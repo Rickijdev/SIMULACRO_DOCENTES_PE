@@ -2,11 +2,16 @@ import { MAX_QUESTIONS, MODES, POINTS, LETTERS, scaleFor, sample, profileLabel }
 
 export function startSession(bank, config, selection, now, id) {
   const { mode, level, topic, minutes } = config
-  const items = sample(selection.pool, selection.count)
+  const items = mode === 'exam'
+    ? selection.pool.slice(0, selection.count)
+    : sample(selection.pool, selection.count)
   const time = mode === 'exam' ? minutes * items.length * 60_000 : 0
   return {
     id, mode, level, topic: mode === 'practice' ? topic : '',
-    label: profileLabel(items[0]),
+    label: bank.label || profileLabel(items[0]),
+    specialty: mode === 'practice' ? config.specialty || '' : '',
+    exam: selection.exam?.id || '',
+    examLabel: selection.exam?.label || '', 
     ids: items.map(q => q.id),
     versions: items.map(q => bank.versions.get(q.id)),
     answers: items.map(() => null),
@@ -68,7 +73,7 @@ export function updateSession(s, action) {
   const i = s.index
   switch (type) {
     case 'answer': {
-      if (s.mode === 'practice' && s.answers[i] !== null) return s
+      if (s.mode !== 'exam' && s.answers[i] !== null) return s
       if (!LETTERS.includes(action.value) && !(action.value === null && s.mode === 'exam')) return s
       return { ...s, answers: s.answers.map((answer, j) => j === i ? action.value : answer) }
     }

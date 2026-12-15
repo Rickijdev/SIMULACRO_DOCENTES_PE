@@ -44,7 +44,15 @@ function QuestionMap({ session, go, finish }) {
   const marked = session.flags.filter(Boolean).length
   return (
     <aside className="card question-map" aria-labelledby="map-heading">
-      <h2 className="panel-title" id="map-heading"><Grid2X2 />Mapa de preguntas</h2>
+      <h2 className="panel-title" id="map-heading" tabIndex={-1}><Grid2X2 />Mapa de preguntas</h2>
+      <ul className="map-key">
+        <li><CircleCheck className="text-pine" />Respondidas <strong>{answered}</strong></li>
+        <li><Circle />Sin responder <strong>{session.ids.length - answered}</strong></li>
+        <li><Flag className="flagged" />Para revisar <strong>{marked}</strong></li>
+      </ul>
+      {session.index < session.ids.length - 1 && (
+        <button type="button" className="btn secondary w-full" onClick={finish}><ListChecks />Terminar y ver resultados</button>
+      )}
       <ol className="number-grid">
         {session.ids.map((id, i) => {
           const answered = !!session.answers[i]
@@ -61,14 +69,6 @@ function QuestionMap({ session, go, finish }) {
           )
         })}
       </ol>
-      <ul className="map-key">
-        <li><CircleCheck className="text-pine" />Respondidas <strong>{answered}</strong></li>
-        <li><Circle />Sin responder <strong>{session.ids.length - answered}</strong></li>
-        <li><Flag className="flagged" />Para revisar <strong>{marked}</strong></li>
-      </ul>
-      {session.index < session.ids.length - 1 && (
-        <button type="button" className="btn secondary w-full" onClick={finish}><ListChecks />Terminar y ver resultados</button>
-      )}
     </aside>
   )
 }
@@ -81,7 +81,7 @@ function Paused({ session, dispatch }) {
       <p>Te quedan <strong>{asClock(session.pausedMs)}</strong>. Cuando reanudes, volverás a la pregunta {session.index + 1}.</p>
       <button type="button" className="btn primary" onClick={() => dispatch({ type: 'resume' })}><Play />Reanudar simulacro</button>
       <button type="button" className="link-button" onClick={() => dispatch({ type: 'dialog', name: 'leave' })}>
-        <Home />Volver al inicio
+        <Home />Volver a {session.label}
       </button>
     </section>
   )
@@ -90,7 +90,7 @@ function Paused({ session, dispatch }) {
 export default function Session({ session, bank, dispatch }) {
   if (session.pausedMs) return <Paused {...{ session, dispatch }} />
   const { index, ids, mode, flags, answers, deadline } = session
-  const practice = mode === 'practice'
+  const practice = mode !== 'exam'
   const question = bank.byId.get(ids[index])
   const go = index => dispatch({ type: 'go', index })
   const finish = () => {
@@ -101,9 +101,16 @@ export default function Session({ session, bank, dispatch }) {
     <div className={'wrap session' + (practice ? ' practice' : '')}>
       <div className="session-controls">
         <button type="button" className="link-button" aria-haspopup="dialog" onClick={() => dispatch({ type: 'dialog', name: 'leave' })}>
-          <Home />Volver al inicio
+          <Home />Volver a {session.label}
         </button>
-        <span className="mode-label">{practice ? <BookOpen /> : <Timer />}{MODES[mode]}</span>
+        <span className="mode-label">{practice ? <BookOpen /> : <Timer />}{MODES[mode]}{session.examLabel && ' · ' + session.examLabel}</span>
+        {!practice && (
+          <button type="button" className="link-button jump-map" onClick={() => {
+            const heading = document.getElementById('map-heading')
+            heading?.focus({ preventScroll: true })
+            heading?.scrollIntoView({ block: 'start' })
+          }}><Grid2X2 />Ver mapa</button>
+        )}
         {deadline ? <Clock key={deadline} {...{ deadline, dispatch }} /> : !practice && <span>Sin límite de tiempo</span>}
       </div>
       <div className={practice ? '' : 'exam-grid'}>
@@ -117,7 +124,7 @@ export default function Session({ session, bank, dispatch }) {
             )}
           </div>
           <div className="position-line" aria-hidden="true"><div style={{ width: (index + 1) * 100 / ids.length + '%' }} /></div>
-          <h2 className="topic">{question.tema}</h2>
+          <h2 className="topic">{question.tema}{practice && question.anio ? ' · ' + question.anio : ''}</h2>
           <Question key={question.id} {...{ question, practice }} answer={answers[index]} choose={value => dispatch({ type: 'answer', value })} />
           {!practice && answers[index] && (
             <button type="button" className="link-button mt-2" onClick={() => dispatch({ type: 'answer', value: null })}>
@@ -125,6 +132,9 @@ export default function Session({ session, bank, dispatch }) {
             </button>
           )}
           <QuestionNav index={index} count={ids.length} go={go} finish={finish} />
+          {practice && index < ids.length - 1 && (
+            <button type="button" className="link-button mt-3" onClick={finish}><ListChecks />Terminar y ver resultados</button>
+          )}
         </article>
         {!practice && <QuestionMap {...{ session, go, finish }} />}
       </div>

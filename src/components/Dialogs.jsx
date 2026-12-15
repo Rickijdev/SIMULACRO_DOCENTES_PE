@@ -5,8 +5,11 @@ function Instructions() {
   return (
     <div className="instructions">
       <h3>Elige cómo practicar</h3>
+      <p>Pulsa <strong>Empezar</strong> y elige Primaria o Inicial. Para ir directo a la configuración del examen, pulsa <strong>Iniciar un simulacro ahora</strong> y elige tu nivel.</p>
       <p>En <strong>Práctica por tema</strong>, la primera respuesta queda registrada y verás la explicación al instante.</p>
-      <p>En <strong>Simulacro real</strong>, puedes cambiar tu respuesta y marcar preguntas para revisar. Usa el mapa para volver a ellas. La corrección se muestra al terminar.</p>
+      <p>En <strong>Simulacro</strong>, elige el año y la forma del cuadernillo. Puedes cambiar tu respuesta y marcar preguntas para revisar. Usa el mapa para volver a ellas. La corrección se muestra al terminar.</p>
+      <p>En <strong>Mis errores</strong> puedes volver a practicar las preguntas que fallaste. Cada acierto posterior retira la pregunta del repaso al terminar la sesión.</p>
+      <p>Los cuadernillos y las claves son del MINEDU. Elaboramos las explicaciones como apoyo para el estudio.</p>
       <h3>Tiempo y lectura</h3>
       <p>El reloj cuenta el tiempo total. Puedes pausarlo o elegir «Sin límite» antes de empezar. Si se agota el tiempo, el simulacro termina automáticamente.</p>
       <p>Usa A- y A+ para cambiar la letra. Con el teclado, usa Tab para avanzar, las flechas para cambiar la modalidad y la barra espaciadora para elegir una respuesta.</p>
@@ -21,7 +24,7 @@ function Instructions() {
         Ver la prueba nacional del MINEDU (nueva pestaña)
       </a>
       <h3>Tu historial</h3>
-      <p>Las últimas 10 sesiones se guardan en este navegador. Si compartes el dispositivo, puedes borrar tu historial en la pantalla de inicio.</p>
+      <p>Las últimas 10 sesiones de cada nivel se guardan en este navegador. Si compartes el dispositivo, puedes borrar tu historial en la página de cada nivel.</p>
     </div>
   )
 }
@@ -56,8 +59,8 @@ export default function Dialogs({ name, session, dispatch }) {
         </button>
       </>
     }>
-      <p>{clear ? 'Se eliminarán los resultados guardados en este navegador. Esta acción no se puede deshacer.' :
-        'Si vuelves al inicio ahora, perderás las respuestas de esta sesión.'}</p>
+      <p>{clear ? 'Se eliminarán los resultados de este nivel guardados en este navegador. Esta acción no se puede deshacer.' :
+        'Si sales ahora, perderás las respuestas de esta sesión.'}</p>
     </Dialog>
   )
 }
